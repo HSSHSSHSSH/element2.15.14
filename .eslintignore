@@ -2,6 +2,7 @@ src/utils/popper.js
 src/utils/date.js
 src/utils/lodash.js
 examples/play
+examples/demo.vue
 *.sh
 node_modules
 lib
