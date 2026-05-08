@@ -85,7 +85,9 @@ const registerRoute = (navConfig) => {
   function addRoute(page, lang, index) {
     const component = page.path === '/changelog'
       ? load(lang, 'changelog')
-      : loadDocs(lang, page.path);
+      : page.path === '/demo' && lang === 'zh-CN'
+        ? require('./demo.vue')
+        : loadDocs(lang, page.path);
     let child = {
       path: page.path.slice(1),
       meta: {
@@ -185,5 +187,4 @@ route = route.concat([{
   path: '*',
   redirect: defaultPath
 }]);
-
 export default route;

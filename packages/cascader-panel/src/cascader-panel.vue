@@ -41,7 +41,8 @@ const DefaultProps = {
   children: 'children',
   leaf: 'leaf',
   disabled: 'disabled',
-  hoverThreshold: 500
+  hoverThreshold: 500,
+  checkedExtend: false
 };
 
 const isLeaf = el => !el.getAttribute('aria-owns');
@@ -189,7 +190,8 @@ export default {
       this.$nextTick(this.scrollIntoView);
     },
     syncMultiCheckState() {
-      const nodes = this.getFlattedNodes(this.leafOnly);
+      const leafOnly = this.config.checkedExtend ? false : this.leafOnly;
+      const nodes = this.getFlattedNodes(leafOnly);
 
       nodes.forEach(node => {
         node.syncCheckState(this.checkedValue);
@@ -308,7 +310,18 @@ export default {
         dataList && dataList.length && this.store.appendNodes(dataList, parent);
         node.loading = false;
         node.loaded = true;
-
+        if (
+          !node.root &&
+          config.multiple &&
+          !config.checkStrictly &&
+          node.checked &&
+          Array.isArray(dataList) &&
+          dataList.length &&
+          config.checkedExtend
+        ) {
+          node.broadcast('check', true);
+          node.setCheckState(true);
+        }
         // dispose default value on lazy load mode
         if (Array.isArray(this.checkedValue)) {
           const nodeValue = this.checkedValue[this.loadCount++];
@@ -364,9 +377,15 @@ export default {
       return this.store.getFlattedNodes(leafOnly, cached);
     },
     getCheckedNodes(leafOnly) {
-      const { checkedValue, multiple } = this;
+      const { checkedValue, multiple, config } = this;
       if (multiple) {
-        const nodes = this.getFlattedNodes(leafOnly);
+        const nodes = this.getFlattedNodes(config.checkedExtend ? false : leafOnly);
+        if (config.checkedExtend) {
+          return nodes.filter(node => {
+            if (!node.checked) return false;
+            return !node.parent || !node.parent.checked; // 只返回最上层 checked 的节点
+          });
+        }
         return nodes.filter(node => node.checked);
       } else {
         return this.isEmptyValue(checkedValue)

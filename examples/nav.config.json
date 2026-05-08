@@ -311,6 +311,10 @@
             {
               "path": "/drawer",
               "title": "Drawer 抽屉"
+            },
+            {
+              "path": "/demo",
+              "title": "Demo 页面"
             }
           ]
         }

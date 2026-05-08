@@ -64,9 +64,13 @@
 
             if (!isLeaf) this.handleExpand();
             if (multiple) {
-              // if leaf sync checked state, else clear checked state
-              const checked = isLeaf ? node.checked : false;
-              this.handleMultiCheckChange(checked);
+              if (this.config.checkedExtend) {
+                this.panel.calculateMultiCheckedValue();
+              } else {
+                // if leaf sync checked state, else clear checked state
+                const checked = isLeaf ? node.checked : false;
+                this.handleMultiCheckChange(checked);
+              }
             }
           });
         } else {
