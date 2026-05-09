@@ -128,11 +128,11 @@
         if (config.checkStrictly) { // when every node is selectable, click event should not trigger expand event.
           events.nativeOn.click = stopPropagation;
         }
-
+        console.log('cascader-node render');
         return (
           <el-checkbox
             value={ node.checked }
-            indeterminate={ node.indeterminate }
+            indeterminate={ config.checkStrictly ? false : node.indeterminate }
             disabled={ isDisabled }
             { ...events }
           ></el-checkbox>
