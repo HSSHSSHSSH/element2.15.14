@@ -15,20 +15,21 @@ const flatNodes = (data, leafOnly) => {
 
 export default class Store {
 
-  constructor(data, config) {
+  constructor(data, config, getCheckStrictly) {
     this.config = config;
+    this.getCheckStrictly = getCheckStrictly;
     this.initNodes(data);
   }
 
   initNodes(data) {
     data = coerceTruthyValueToArray(data);
-    this.nodes = data.map(nodeData => new Node(nodeData, this.config));
+    this.nodes = data.map(nodeData => new Node(nodeData, this.config, null, this.getCheckStrictly));
     this.flattedNodes = this.getFlattedNodes(false, false);
     this.leafNodes = this.getFlattedNodes(true, false);
   }
 
   appendNode(nodeData, parentNode) {
-    const node = new Node(nodeData, this.config, parentNode);
+    const node = new Node(nodeData, this.config, parentNode, this.getCheckStrictly);
     const children = parentNode ? parentNode.children : this.nodes;
 
     children.push(node);

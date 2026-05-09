@@ -5,12 +5,13 @@ let uid = 0;
 
 export default class Node {
 
-  constructor(data, config, parentNode) {
+  constructor(data, config, parentNode, getCheckStrictly) {
     this.data = data;
     this.config = config;
     this.parent = parentNode || null;
     this.level = !this.parent ? 1 : this.parent.level + 1;
     this.uid = uid++;
+    this.getCheckStrictly = getCheckStrictly;
 
     this.initState();
     this.initChildren();
@@ -35,13 +36,19 @@ export default class Node {
     const childrenKey = config.children;
     const childrenData = this.data[childrenKey];
     this.hasChildren = Array.isArray(childrenData);
-    this.children = (childrenData || []).map(child => new Node(child, config, this));
+    this.children = (childrenData || []).map(child => new Node(child, config, this, this.getCheckStrictly));
+  }
+
+  getCurrentCheckStrictly() {
+    return typeof this.getCheckStrictly === 'function'
+      ? this.getCheckStrictly()
+      : this.config.checkStrictly;
   }
 
   get isDisabled() {
     const { data, parent, config } = this;
     const disabledKey = config.disabled;
-    const { checkStrictly } = config;
+    const checkStrictly = this.getCurrentCheckStrictly();
     return data[disabledKey] ||
       !checkStrictly && parent && parent.isDisabled;
   }
@@ -152,8 +159,10 @@ export default class Node {
   }
 
   doCheck(checked) {
+    const checkStrictly = this.getCurrentCheckStrictly();
+    // console.log('checkStrictly in nodeeeee', checkStrictly);
     if (this.checked !== checked) {
-      if (this.config.checkStrictly) {
+      if (checkStrictly) {
         this.checked = checked;
       } else {
         // bottom up to unify the calculation of the indeterminate state

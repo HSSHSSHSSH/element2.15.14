@@ -1,6 +1,7 @@
 <template>
   <div>
-    <el-cascader v-model="value" :options="options" :props="props" @change="handleChange"/>
+    <el-cascader v-model="value" :options="treeData" :props="props" filterable clearable @change="handleChange" />
+    <el-checkbox v-model="includeSub" @change="handleSwitch">包含子项</el-checkbox>
   </div>
 </template>
 
@@ -19,15 +20,15 @@ const treeData = [
             id: 111,
             title: '子节点 1-1-1',
             children: [
-              { id: 1111, title: '子节点 1-1-1-1', children: [] },
-              { id: 1112, title: '子节点 1-1-1-2', children: [] }
+              { id: 1111, title: '子节点 1-1-1-1',   },
+              { id: 1112, title: '子节点 1-1-1-2',   }
             ]
           },
           {
             id: 112,
             title: '子节点 1-1-2',
             children: [
-              { id: 1121, title: '子节点 1-1-2-1', children: [] }
+              { id: 1121, title: '子节点 1-1-2-1',   }
             ]
           }
         ]
@@ -39,7 +40,6 @@ const treeData = [
           {
             id: 121,
             title: '子节点 1-2-1',
-            children: []
           }
         ]
       }
@@ -53,14 +53,13 @@ const treeData = [
         id: 21,
         title: '子节点 2-1',
         children: [
-          { id: 211, title: '子节点 2-1-1', children: [] },
-          { id: 212, title: '子节点 2-1-2', children: [] }
+          { id: 211, title: '子节点 2-1-1',   },
+          { id: 212, title: '子节点 2-1-2',   }
         ]
       },
       {
         id: 22,
         title: '子节点 2-2',
-        children: []
       }
     ]
   }
@@ -71,49 +70,42 @@ export default {
   name: 'ComponentName',
   data() {
     return {
+      treeData,
       value: [],
       options: [],
-      props: {
-        children: 'children',
-        multiple: true,
-        checkStrictly: false,
-        lazy: true,
-        lazyLoad: this.handleLazyLoad,
-        checkedExtend: true
-      }
+      includeSub: false
     };
   },
-  methods: {
-    handleLazyLoad(node, resolve) {
-      if(node.root) {
-        resolve(treeData.map((item, index) => ({value: item.id, label: item.title, indexPath: [index], leaf: !(item.children && item.children.length)})));
-      } else {
-        const nodeInTree = this.getTargetNodeInTree(node.data.indexPath, treeData);
-        resolve(nodeInTree.children.map((item, index) => ({value: item.id, label: item.title, indexPath: [ ...nodeInTree.indexPath,index], leaf: !(item.children && item.children.length)})));
-      }
-    },
-    getTargetNodeInTree(indexPath, tree) {
-      let node = null;
-      const pathClone = JSON.parse(JSON.stringify(indexPath));
-      while(pathClone.length) {
-        const index = pathClone.shift();
-        if(node) {
-          node = node.children[index];
-        } else {
-          node = tree[index];
-        }
-      }
+  mounted() {
+    
+  },
+  computed: {
+    props() {
+      console.log('checkStrictl in demooooooo', !this.includeSub);
       return {
-        ...node,
-        indexPath
+        children: 'children',
+        multiple: true,
+        checkStrictly: !this.includeSub,
+        label: 'title',
+        value: 'id'
       }
-    },
+    }
+  },
+  methods: {
     handleChange(value) {
       console.log('change triggered', value)
+    },
+    handleSwitch() {
+      console.log('switch')
+      // this.value = [
+      //   [1, 11, 111, 1111],
+      //   [1, 11, 111, 1112],
+      //   [1, 11, 112, 1121],
+      //   [1, 12, 121 ]
+      // ]
     }
   }
 };
 </script>
 
-<style scoped lang="scss">
-</style>
+<style scoped lang="scss"></style>

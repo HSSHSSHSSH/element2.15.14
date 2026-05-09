@@ -168,7 +168,7 @@ export default {
       if (config.lazy && isEmpty(options)) {
         this.lazyLoad();
       } else {
-        this.store = new Store(options, config);
+        this.store = new Store(options, config, () => this.config.checkStrictly);
         this.menus = [this.store.getNodes()];
         this.syncMenuState();
       }
@@ -299,7 +299,7 @@ export default {
       const { config } = this;
       if (!node) {
         node = node || { root: true, level: 0 };
-        this.store = new Store([], config);
+        this.store = new Store([], config, () => this.config.checkStrictly);
         this.menus = [this.store.getNodes()];
       }
       node.loading = true;
