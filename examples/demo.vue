@@ -81,7 +81,6 @@ export default {
   },
   computed: {
     props() {
-      console.log('checkStrictl in demooooooo', !this.includeSub);
       return {
         children: 'children',
         multiple: true,

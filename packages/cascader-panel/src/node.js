@@ -158,10 +158,9 @@ export default class Node {
     this.doCheck(checked);
   }
 
-  doCheck(checked) {
+  doCheck(checked, cover = false) {
     const checkStrictly = this.getCurrentCheckStrictly();
-    // console.log('checkStrictly in nodeeeee', checkStrictly);
-    if (this.checked !== checked) {
+    if (this.checked !== checked || cover) {
       if (checkStrictly) {
         this.checked = checked;
       } else {

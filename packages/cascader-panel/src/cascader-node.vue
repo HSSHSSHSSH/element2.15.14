@@ -50,6 +50,25 @@
       }
     },
 
+    watch: {
+      'config.checkStrictly'(newVal, oldVal) {
+        const { config, isChecked, isLeaf, node } = this;
+        if (!newVal && oldVal && config.multiple && !isLeaf) {
+          // 从不包含子项切换到包含子项时, 对于非叶子节点
+          if (isChecked) {
+            // 如果处于选中状态 要把选中状态下的非叶子节点下的节点也选中
+            this.handleMultiCheckChange(isChecked, true);
+          } else {
+            // 如果处于非选中状态且children都处于选中状态则也要把当前节点选中
+            const allChecked = node.children.every(child => child.checked);
+            if (allChecked) {
+              this.handleMultiCheckChange(true);
+            }
+          }
+        }
+      }
+    },
+
     methods: {
       handleExpand() {
         const { panel, node, isDisabled, config } = this;
@@ -80,8 +99,8 @@
         panel.handleExpand(node);
       },
 
-      handleMultiCheckChange(checked) {
-        this.node.doCheck(checked);
+      handleMultiCheckChange(checked, cover = false) {
+        this.node.doCheck(checked, cover);
         this.panel.calculateMultiCheckedValue();
       },
 
@@ -128,7 +147,6 @@
         if (config.checkStrictly) { // when every node is selectable, click event should not trigger expand event.
           events.nativeOn.click = stopPropagation;
         }
-        console.log('cascader-node render');
         return (
           <el-checkbox
             value={ node.checked }

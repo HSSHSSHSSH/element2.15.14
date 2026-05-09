@@ -154,6 +154,12 @@ export default {
         this.$emit('change', val);
       }
     }
+    // TODO 待确认从包含子项切换到不包含子项时非叶子节点的标签要不要显示
+    // 'config.checkStrictly'(newVal, oldVal) {
+    //   this.$nextTick(() => {
+    //     this.calculateMultiCheckedValue();
+    //   });
+    // }
   },
 
   mounted() {
